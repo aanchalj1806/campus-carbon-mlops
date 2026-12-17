@@ -35,6 +35,7 @@
           <button class="tab active" id="tab-overview" type="button" role="tab" aria-selected="true" aria-controls="panel-overview" data-tab="overview">Overview</button>
           <button class="tab" id="tab-estimate" type="button" role="tab" aria-selected="false" aria-controls="panel-estimate" data-tab="estimate">Estimate emissions</button>
           <button class="tab" id="tab-reduce" type="button" role="tab" aria-selected="false" aria-controls="panel-reduce" data-tab="reduce">What-if savings</button>
+          <button class="tab" id="tab-drift" type="button" role="tab" aria-selected="false" aria-controls="panel-drift" data-tab="drift">Drift monitor</button>
           <button class="tab" id="tab-about" type="button" role="tab" aria-selected="false" aria-controls="panel-about" data-tab="about">About this demo</button>
         </nav>
 
@@ -167,6 +168,50 @@
           </div>
         </section>
 
+        <section class="tab-panel" id="panel-drift" role="tabpanel" aria-labelledby="tab-drift" data-panel="drift" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Monitoring demo</p>
+              <h2>Has campus activity changed?</h2>
+            </div>
+            <span class="threshold-badge">Alert at 30% of columns</span>
+          </div>
+          <p class="drift-intro">Compare a 60-day batch with the reference data. Try a normal batch, then simulate a new hostel adding about 30% more occupancy and electricity.</p>
+          <div class="drift-actions">
+            <button class="primary-button" id="hostel-button" type="button" disabled>Simulate new hostel (+30%)</button>
+            <button class="secondary-button" id="normal-button" type="button" disabled>Check a normal batch</button>
+          </div>
+          <p class="drift-disclaimer">This Vercel demo performs a deterministic, browser-side statistical check on the sample data. It does not use Evidently, save incoming data, or retrain/promote a model. The full pipeline is in the Docker-based app.</p>
+          <article class="card drift-result" id="drift-result" aria-live="polite" hidden>
+            <div class="drift-summary">
+              <div>
+                <p class="eyebrow" id="drift-source">Last batch</p>
+                <h3 id="drift-title">—</h3>
+                <p id="drift-detail"></p>
+              </div>
+              <div class="drift-count">
+                <strong id="drift-count">—</strong>
+                <span>columns flagged</span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="drift-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Feature</th>
+                    <th scope="col">Test</th>
+                    <th scope="col">Reference mean</th>
+                    <th scope="col">Batch mean</th>
+                    <th scope="col">p-value</th>
+                    <th scope="col">Drift</th>
+                  </tr>
+                </thead>
+                <tbody id="drift-rows"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
         <section class="tab-panel" id="panel-about" role="tabpanel" aria-labelledby="tab-about" data-panel="about" hidden>
           <div class="section-heading">
             <div>
@@ -176,7 +221,7 @@
           </div>
           <article class="card about-card">
             <p>This Vercel version is a static dashboard using simulated campus data. It calculates emissions in your browser from electricity, diesel, and transport activity.</p>
-            <p>It does not run the original FastAPI model service, MLflow registry, drift monitoring, or automatic retraining. Those MLOps features remain in the repository’s Docker-based local setup.</p>
+            <p>The Drift monitor tab is a deterministic browser-side demonstration of two-sample drift checks. It does not run Evidently or retrain a model. The original FastAPI service, MLflow registry, full drift monitoring, and automatic retraining remain in the repository’s Docker-based local setup.</p>
             <p><strong>Emission factors:</strong> grid electricity 0.71 kg CO₂e/kWh, diesel 2.68 kg CO₂e/litre, and campus transport 12 kg CO₂e/trip. Data and factors are for demonstration, not operational reporting.</p>
           </article>
         </section>

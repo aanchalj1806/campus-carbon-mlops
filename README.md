@@ -84,9 +84,9 @@ The API container generates the data and trains the first model on its first sta
 
 ### Vercel static demo
 
-The GitHub repository also includes a lightweight static dashboard that can be deployed on Vercel. It shows trends from the included simulated data, estimates emissions from the project's emission factors, and calculates what-if savings. Vercel builds its data file from `data/campus_data.csv`.
+The GitHub repository also includes a lightweight static dashboard that can be deployed on Vercel. It shows trends from the included simulated data, estimates emissions from the project's emission factors, calculates what-if savings, and demonstrates normal-vs-drifted batches. Vercel builds its data file from `data/campus_data.csv`.
 
-To deploy, import this GitHub repository into Vercel. The included `vercel.json` configures the static build. The Vercel version does not run the Streamlit dashboard, FastAPI service, MLflow registry, drift checks, or automatic retraining; those remain available through the local Docker setup above.
+To deploy, import this GitHub repository into Vercel. The included `vercel.json` configures the static build. The Vercel drift demo is browser-side only; it does not run Evidently or retrain/promote models. The full Streamlit dashboard, FastAPI service, MLflow registry, drift checks, and automatic retraining remain available through the local Docker setup above.
 
 For a local preview:
 
