@@ -13,3 +13,4 @@ mlflow_store/
 # Generated reports and plots
 reports/
 data/*.html
+/public/data.json

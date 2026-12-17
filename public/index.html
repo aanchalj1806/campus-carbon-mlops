@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f2">
+    <meta name="description" content="Explore simulated campus carbon emissions, estimates, and reduction scenarios.">
+    <title>Campus Carbon | Emissions dashboard</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Campus Carbon home">
+          <span class="brand-mark" aria-hidden="true">C</span>
+          <span>campus<span class="brand-light">carbon</span></span>
+        </a>
+        <span class="demo-badge"><span class="status-dot"></span> Simulated data demo</span>
+      </header>
+
+      <main>
+        <section class="intro">
+          <div>
+            <p class="eyebrow">A clearer view of campus emissions</p>
+            <h1>Small changes.<br><span>Measurable impact.</span></h1>
+            <p class="intro-copy">Explore daily carbon estimates for a simulated engineering campus in Indore, India.</p>
+          </div>
+          <div class="data-status" id="data-status" role="status" aria-live="polite">
+            <span class="status-dot"></span><span>Loading campus data…</span>
+          </div>
+        </section>
+
+        <nav class="tabs" aria-label="Dashboard sections" role="tablist">
+          <button class="tab active" id="tab-overview" type="button" role="tab" aria-selected="true" aria-controls="panel-overview" data-tab="overview">Overview</button>
+          <button class="tab" id="tab-estimate" type="button" role="tab" aria-selected="false" aria-controls="panel-estimate" data-tab="estimate">Estimate emissions</button>
+          <button class="tab" id="tab-reduce" type="button" role="tab" aria-selected="false" aria-controls="panel-reduce" data-tab="reduce">What-if savings</button>
+          <button class="tab" id="tab-about" type="button" role="tab" aria-selected="false" aria-controls="panel-about" data-tab="about">About this demo</button>
+        </nav>
+
+        <section class="tab-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-panel="overview">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Campus snapshot</p>
+              <h2>Emissions at a glance</h2>
+            </div>
+            <p class="range-label" id="date-range">Based on the available sample</p>
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric-card metric-primary">
+              <p>Emissions · last 365 data days</p>
+              <strong id="metric-annual">—</strong>
+              <span>kg CO₂e</span>
+            </article>
+            <article class="metric-card">
+              <p>Average per day</p>
+              <strong id="metric-daily">—</strong>
+              <span>kg CO₂e / day</span>
+            </article>
+            <article class="metric-card">
+              <p>Recorded days</p>
+              <strong id="metric-days">—</strong>
+              <span>simulated observations</span>
+            </article>
+          </div>
+
+          <div class="content-grid">
+            <article class="card chart-card">
+              <div class="card-heading">
+                <div>
+                  <p class="eyebrow">Monthly totals</p>
+                  <h3>Carbon trend</h3>
+                </div>
+                <span class="legend"><i></i> kg CO₂e</span>
+              </div>
+              <div class="chart-wrap">
+                <svg id="trend-chart" viewBox="0 0 900 270" role="img" aria-label="Monthly campus emissions trend">
+                  <defs>
+                    <linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0%" stop-color="#75ad86" stop-opacity=".24"></stop>
+                      <stop offset="100%" stop-color="#75ad86" stop-opacity="0"></stop>
+                    </linearGradient>
+                  </defs>
+                  <g id="chart-grid"></g>
+                  <path id="chart-area"></path>
+                  <path id="chart-line"></path>
+                  <g id="chart-points"></g>
+                </svg>
+              </div>
+              <div class="chart-labels" id="chart-labels" aria-hidden="true"></div>
+            </article>
+
+            <article class="card sources-card">
+              <div class="card-heading">
+                <div>
+                  <p class="eyebrow">Recent 365 data days</p>
+                  <h3>Emissions by source</h3>
+                </div>
+              </div>
+              <div class="source-row">
+                <div class="source-name"><span class="source-icon electricity">E</span><span>Grid electricity</span><strong id="source-electricity">—</strong></div>
+                <div class="source-track"><span id="bar-electricity"></span></div>
+              </div>
+              <div class="source-row">
+                <div class="source-name"><span class="source-icon diesel">D</span><span>Diesel generators</span><strong id="source-diesel">—</strong></div>
+                <div class="source-track"><span id="bar-diesel"></span></div>
+              </div>
+              <div class="source-row">
+                <div class="source-name"><span class="source-icon transport">T</span><span>Campus transport</span><strong id="source-transport">—</strong></div>
+                <div class="source-track"><span id="bar-transport"></span></div>
+              </div>
+              <p class="source-note">Estimates use the project’s documented emission factors.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="panel-estimate" role="tabpanel" aria-labelledby="tab-estimate" data-panel="estimate" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Quick calculator</p>
+              <h2>Estimate a day’s emissions</h2>
+            </div>
+          </div>
+          <div class="content-grid form-layout">
+            <form class="card calculator-card" id="estimate-form">
+              <label for="electricity-input">Grid electricity <span>kWh per day</span></label>
+              <input id="electricity-input" name="electricity" type="number" min="0" step="any" value="6500" required>
+              <label for="diesel-input">Diesel for generators <span>litres per day</span></label>
+              <input id="diesel-input" name="diesel" type="number" min="0" step="any" value="25" required>
+              <label for="bus-input">Campus bus trips <span>trips per day</span></label>
+              <input id="bus-input" name="buses" type="number" min="0" step="any" value="50" required>
+              <button class="primary-button" type="submit">Calculate estimate</button>
+            </form>
+            <article class="card result-card" id="estimate-result" aria-live="polite">
+              <p class="eyebrow">Estimated daily emissions</p>
+              <strong id="estimate-total">Enter usage to calculate</strong>
+              <span id="estimate-breakdown"></span>
+              <p class="formula-note">Electricity × 0.71 + diesel × 2.68 + bus trips × 12. These are the project’s accounting factors—not an ML model prediction.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="panel-reduce" role="tabpanel" aria-labelledby="tab-reduce" data-panel="reduce" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Explore scenarios</p>
+              <h2>What could reductions save?</h2>
+            </div>
+          </div>
+          <div class="content-grid form-layout">
+            <article class="card calculator-card">
+              <label for="electricity-reduction">Reduce grid electricity <output id="electricity-reduction-value">10%</output></label>
+              <input id="electricity-reduction" type="range" min="0" max="50" value="10">
+              <label for="diesel-reduction">Reduce generator diesel <output id="diesel-reduction-value">5%</output></label>
+              <input id="diesel-reduction" type="range" min="0" max="50" value="5">
+              <label for="transport-reduction">Reduce bus trips <output id="transport-reduction-value">10%</output></label>
+              <input id="transport-reduction" type="range" min="0" max="50" value="10">
+            </article>
+            <article class="card result-card savings-result">
+              <p class="eyebrow">Estimated annual impact</p>
+              <strong id="savings-total">—</strong>
+              <span>kg CO₂e avoided per year</span>
+              <p class="tree-equivalent"><span id="savings-trees">—</span> mature trees’ estimated annual absorption equivalent</p>
+              <p class="formula-note">Scenario based on the recent sample’s average daily activity. It is an illustration, not a forecast.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="panel-about" role="tabpanel" aria-labelledby="tab-about" data-panel="about" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">What’s running here</p>
+              <h2>A lightweight, static demo</h2>
+            </div>
+          </div>
+          <article class="card about-card">
+            <p>This Vercel version is a static dashboard using simulated campus data. It calculates emissions in your browser from electricity, diesel, and transport activity.</p>
+            <p>It does not run the original FastAPI model service, MLflow registry, drift monitoring, or automatic retraining. Those MLOps features remain in the repository’s Docker-based local setup.</p>
+            <p><strong>Emission factors:</strong> grid electricity 0.71 kg CO₂e/kWh, diesel 2.68 kg CO₂e/litre, and campus transport 12 kg CO₂e/trip. Data and factors are for demonstration, not operational reporting.</p>
+          </article>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>Campus Carbon MLOps</span>
+        <span>Simulated data · For demonstration only</span>
+      </footer>
+    </div>
+  </body>
+</html>

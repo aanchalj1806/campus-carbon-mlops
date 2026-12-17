@@ -1,0 +1,4 @@
+{
+  "buildCommand": "node scripts/build-vercel-data.js",
+  "outputDirectory": "public"
+}
