@@ -1,0 +1,53 @@
+# Start everything:  docker compose up --build
+#   API        http://localhost:8000/docs
+#   Dashboard  http://localhost:8501
+#   MLflow UI  http://localhost:5000
+# The api service generates data and trains the first model on first start.
+
+services:
+  api:
+    build: .
+    image: campus-carbon-mlops
+    command: >
+      sh -c "test -f data/reference_data.csv || (python src/generate_data.py && python src/train.py);
+             uvicorn app.api:app --host 0.0.0.0 --port 8000"
+    ports: ["8000:8000"]
+    volumes:
+      - campus_data:/app/data
+      - mlflow_store:/app/mlflow_store
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  mlflow:
+    image: campus-carbon-mlops
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////app/mlflow_store/mlflow.db
+      --default-artifact-root /app/mlflow_store/mlruns
+    ports: ["5000:5000"]
+    volumes:
+      - mlflow_store:/app/mlflow_store
+    depends_on:
+      api:
+        condition: service_healthy   # wait until the first model is trained
+
+  dashboard:
+    image: campus-carbon-mlops
+    command: streamlit run app/dashboard.py --server.address 0.0.0.0 --server.port 8501 --server.headless true
+    ports: ["8501:8501"]
+    environment:
+      - API_URL=http://api:8000
+    volumes:
+      - campus_data:/app/data
+      - mlflow_store:/app/mlflow_store
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  campus_data:
+  mlflow_store:
